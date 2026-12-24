@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Render the RGK slope-measurement explainer as a vector animation.
+"""Render the RGK slope-measurement explainer.
 
 The included narration is 29.43 s. The video is padded to exactly 30 s.
 Subtitles are deliberately ONE word at a time; the timings below are aligned
-to the pauses in the included voiceover.mp3. No photographic assets are used
-in the picture: the level, tripod, rods and measurements are drawn as vectors.
+to the pauses in the included voiceover.mp3. The equipment photographs are
+composited with transparency; measurement lines and labels remain vector overlays.
 """
 import json
 import math
@@ -78,6 +78,16 @@ def make_background():
 
 
 BG = make_background()
+
+
+class DrawContext:
+    """ImageDraw proxy that also exposes the RGB image for photo compositing."""
+    def __init__(self, image):
+        self.image = image
+        self._draw = ImageDraw.Draw(image, "RGBA")
+
+    def __getattr__(self, name):
+        return getattr(self._draw, name)
 
 
 # ---------------------------------------------------------------------------
@@ -241,11 +251,11 @@ def active_word(t):
 # Equipment and measurement drawings
 # ---------------------------------------------------------------------------
 def draw_level(d, x, sight_y, ground_y, alpha=255, bubble_offset=0, show_labels=True):
-    return photo_level(d, x, sight_y, ground_y, alpha, bubble_offset, show_labels)
+    return photo_level(d.image, x, sight_y, ground_y, alpha, bubble_offset, show_labels)
 
 
 def draw_rod(d, x, top_y, ground_y, sight_y, alpha=255, name=True, crosshair=False):
-    return photo_rod(d, x, top_y, ground_y, sight_y, alpha, name, crosshair)
+    return photo_rod(d.image, x, top_y, ground_y, sight_y, alpha, name, crosshair)
 
 
 def draw_ground(d, points, bottom, alpha=255):
@@ -341,21 +351,10 @@ def draw_subtitles(d, t):
     if scale < 0.999:
         f, size = fitted_font(d, value, 880 / scale, int(size * scale), 38, True)
     d.text((540, 1688), value, font=f, fill=rgba((255, 255, 255), 255), anchor="mm")
-    # Word progress underline, kept inside the caption panel.
-    next_start = AUDIO_DUR
-    for candidate in WORDS:
-        if candidate["start"] > word["start"]:
-            next_start = candidate["start"]
-            break
-    progress = clamp((t - word["start"]) / max(0.01, next_start - word["start"]))
-    d.rounded_rectangle([340, 1740, 740, 1747], radius=4, fill=rgba((45, 65, 105), 220))
-    d.rounded_rectangle([340, 1740, 340 + 400 * progress, 1747], radius=4, fill=rgba(CYAN, 255))
 
 
 def draw_footer(d, t):
     text(d, (64, 1810), "RGK · оптический нивелир", 22, MUTED, False, "lm")
-    d.rounded_rectangle([64, 1842, 1016, 1850], radius=4, fill=rgba((40, 55, 90), 255))
-    d.rounded_rectangle([64, 1842, 64 + 952 * clamp(t / TOTAL), 1850], radius=4, fill=rgba(CYAN, 255))
 
 
 def draw_intro(d, t):
@@ -554,7 +553,7 @@ def frame_at(frame):
     t = frame / FPS
     image = BG.copy()
     # ImageDraw's RGBA mode blends translucent vector shapes onto the RGB BG.
-    d = ImageDraw.Draw(image, "RGBA")
+    d = DrawContext(image)
     draw_header(d, t)
     if t < T_SETUP:
         draw_intro(d, t)

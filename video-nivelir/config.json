@@ -7,7 +7,7 @@
   "bg_top": [10, 22, 58],
   "bg_bottom": [3, 9, 28],
   "voiceover": "Как измерить уклон оптическим нивелиром. Шаг первый: установите штатив RGK и закрепите на нём нивелир, выровняйте прибор по круглому уровню. Шаг второй: наведите зрительную трубу на нивелирную рейку RGK и снимите отсчёт по горизонтальной нити. Шаг третий: переставьте рейку во вторую точку и снимите второй отсчёт. Разница отсчётов — это превышение. Уклон равен превышению, делённому на расстояние между точками. Готово!",
-  "visual": "Vector animation; no photographic assets are used in the rendered picture",
+  "visual": "Transparent equipment photographs composited into the measurement animation",
   "subtitles": "One Russian word at a time, timed to assets/voiceover.mp3",
   "scenes": [
     {

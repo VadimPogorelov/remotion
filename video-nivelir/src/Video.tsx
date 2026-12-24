@@ -129,8 +129,6 @@ const SceneView: React.FC<{scene: Scene}> = ({scene}) => {
 
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
-  const t = frame / FPS;
-  const active = scenes.reduce((acc, s, i) => (t >= s.t ? i : acc), 0);
   return (
     <AbsoluteFill style={BG}>
       <Audio src="assets/voiceover.mp3" />
@@ -145,17 +143,8 @@ export const Video: React.FC = () => {
           </Sequence>
         );
       })}
-      {/* progress dots + bar + watermark */}
+      {/* watermark */}
       <AbsoluteFill style={{pointerEvents: 'none'}}>
-        <div style={{position: 'absolute', bottom: 95, width: '100%', display: 'flex', justifyContent: 'center', gap: 46}}>
-          {scenes.map((_, i) => (
-            <div key={i} style={{width: i === active ? 22 : 16, height: i === active ? 22 : 16, borderRadius: 999,
-              background: i <= active ? '#5fd0ff' : 'rgba(70,85,120,0.9)'}} />
-          ))}
-        </div>
-        <div style={{position: 'absolute', bottom: 52, left: 80, right: 80, height: 8, borderRadius: 8, background: 'rgba(40,55,90,0.9)'}}>
-          <div style={{width: `${(frame / (30 * FPS)) * 100}%`, height: '100%', borderRadius: 8, background: '#5fd0ff'}} />
-        </div>
         <div style={{position: 'absolute', bottom: 150, width: '100%', textAlign: 'center', color: '#5fd0ff', fontSize: 34, fontWeight: 800}}>RGK</div>
         <div style={{position: 'absolute', bottom: 112, width: '100%', textAlign: 'center', color: '#788cb4', fontSize: 24}}>оптический нивелир · обучающее видео</div>
       </AbsoluteFill>
