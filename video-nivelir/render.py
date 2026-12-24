@@ -16,6 +16,8 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from equipment import draw_level as photo_level, draw_rod as photo_rod
+
 W, H = 1080, 1920
 FPS = 30
 TOTAL = 30.0
@@ -239,62 +241,11 @@ def active_word(t):
 # Equipment and measurement drawings
 # ---------------------------------------------------------------------------
 def draw_level(d, x, sight_y, ground_y, alpha=255, bubble_offset=0, show_labels=True):
-    # Tripod behind the instrument.
-    hub = (x, sight_y + 110)
-    feet = [(x - 92, ground_y - 8), (x + 92, ground_y - 8), (x, ground_y + 24)]
-    for index, foot in enumerate(feet):
-        d.line([hub, foot], fill=rgba((120, 135, 160) if index != 1 else (85, 100, 130), alpha), width=12)
-        d.line([(foot[0] - 18, foot[1]), (foot[0] + 18, foot[1])],
-               fill=rgba(GRAY, alpha), width=7)
-    d.ellipse([hub[0] - 27, hub[1] - 27, hub[0] + 27, hub[1] + 27],
-              fill=rgba((35, 45, 65), alpha), outline=rgba(GRAY, alpha), width=3)
-
-    # Yellow RGK body, black telescope and objective lens.
-    d.rounded_rectangle([x - 112, sight_y - 43, x + 102, sight_y + 43], radius=20,
-                        fill=rgba(YELLOW, alpha), outline=rgba((25, 30, 38), alpha), width=3)
-    d.rectangle([x - 18, sight_y - 18, x + 145, sight_y + 18], fill=rgba((28, 32, 40), alpha))
-    d.rectangle([x + 125, sight_y - 29, x + 157, sight_y + 29], fill=rgba((15, 20, 28), alpha))
-    d.ellipse([x + 137, sight_y - 20, x + 163, sight_y + 20],
-              fill=rgba((30, 100, 140), alpha), outline=rgba(CYAN, alpha), width=2)
-    d.rounded_rectangle([x - 148, sight_y - 25, x - 105, sight_y + 25], radius=8,
-                        fill=rgba((18, 22, 30), alpha))
-    text(d, (x - 65, sight_y), "RGK", 24, (25, 30, 38), True, alpha=alpha)
-
-    # Circular bubble level; the bubble moves to the centre during step 1.
-    bx, by = x - 82, sight_y - 79
-    d.ellipse([bx - 27, by - 27, bx + 27, by + 27], fill=rgba((12, 25, 50), alpha),
-              outline=rgba(CYAN, alpha), width=3)
-    d.line([(bx - 27, by), (bx + 27, by)], fill=rgba((80, 110, 160), alpha), width=1)
-    d.line([(bx, by - 27), (bx, by + 27)], fill=rgba((80, 110, 160), alpha), width=1)
-    d.ellipse([bx - 9 + bubble_offset, by - 9, bx + 9 + bubble_offset, by + 9],
-              fill=rgba(GREEN, alpha))
-
-    if show_labels:
-        text(d, (x, sight_y - 128), "Нивелир RGK", 28, LIGHT, True, alpha=alpha)
-        text(d, (x, ground_y + 73), "Штатив RGK", 28, LIGHT, True, alpha=alpha)
+    return photo_level(d, x, sight_y, ground_y, alpha, bubble_offset, show_labels)
 
 
 def draw_rod(d, x, top_y, ground_y, sight_y, alpha=255, name=True, crosshair=False):
-    # Staff body and alternating RGK graduations.
-    d.rectangle([x - 10, top_y, x + 10, ground_y], fill=rgba((210, 220, 230), alpha),
-                outline=rgba((70, 85, 110), alpha), width=2)
-    for index, y in enumerate(range(int(top_y) + 28, int(ground_y), 25)):
-        color = RED if index % 2 == 0 else (35, 45, 65)
-        d.line([(x - 19, y), (x + 19, y)], fill=rgba(color, alpha), width=5)
-    # A small RGK cap makes the equipment identification explicit.
-    d.rounded_rectangle([x - 36, top_y + 8, x + 36, top_y + 38], radius=7,
-                        fill=rgba((15, 25, 45), alpha), outline=rgba(CYAN, alpha), width=1)
-    text(d, (x, top_y + 23), "RGK", 18, LIGHT, True, alpha=alpha)
-    if name:
-        text(d, (x, top_y - 39), "Рейка RGK", 22, MUTED, True, alpha=alpha)
-
-    # Translucent reading interval: horizontal sight line -> ground.
-    d.rectangle([x - 25, sight_y, x + 25, ground_y], fill=rgba(CYAN, int(35 * alpha / 255)))
-    if crosshair:
-        d.ellipse([x - 15, sight_y - 15, x + 15, sight_y + 15],
-                  outline=rgba(CYAN, alpha), width=3)
-        d.line([(x - 31, sight_y), (x + 31, sight_y)], fill=rgba(CYAN, alpha), width=3)
-        d.line([(x, sight_y - 31), (x, sight_y + 31)], fill=rgba(CYAN, alpha), width=3)
+    return photo_rod(d, x, top_y, ground_y, sight_y, alpha, name, crosshair)
 
 
 def draw_ground(d, points, bottom, alpha=255):
@@ -314,9 +265,9 @@ def draw_sight(d, instrument_x, rod_x, sight_y, progress=1.0, alpha=255, full=Fa
     if full:
         start, end = (xa, sight_y), (xb, sight_y)
     elif rod_x < instrument_x:
-        start, end = (instrument_x - 148, sight_y), (rod_x, sight_y)
+        start, end = (instrument_x - 185, sight_y), (rod_x, sight_y)
     else:
-        start, end = (instrument_x + 157, sight_y), (rod_x, sight_y)
+        start, end = (instrument_x + 185, sight_y), (rod_x, sight_y)
     progress = smooth(progress)
     current = (lerp(start[0], end[0], progress), lerp(start[1], end[1], progress))
     dashed(d, start, current, CYAN, width=4, dash=20, gap=10, alpha=alpha)
@@ -362,7 +313,6 @@ def draw_tip(d, title, lines, accent=CYAN):
 # ---------------------------------------------------------------------------
 def draw_header(d, t):
     text(d, (64, 48), "RGK  /  ПРАКТИЧЕСКАЯ ИНСТРУКЦИЯ", 25, MUTED, True, "lm")
-    text(d, (1016, 48), "9×16  ·  30 С", 23, MUTED, False, "rm")
     if t < T_SETUP:
         phase = "ВВЕДЕНИЕ"
     elif t < T_FIRST:
@@ -404,7 +354,6 @@ def draw_subtitles(d, t):
 
 def draw_footer(d, t):
     text(d, (64, 1810), "RGK · оптический нивелир", 22, MUTED, False, "lm")
-    text(d, (1016, 1810), f"{min(t, TOTAL):04.1f} / 30,0 с".replace(".", ","), 22, MUTED, False, "rm")
     d.rounded_rectangle([64, 1842, 1016, 1850], radius=4, fill=rgba((40, 55, 90), 255))
     d.rounded_rectangle([64, 1842, 64 + 952 * clamp(t / TOTAL), 1850], radius=4, fill=rgba(CYAN, 255))
 
@@ -572,7 +521,7 @@ def draw_final(d, t):
     draw_rod(d, xa, top_y, ga, sight_y, name=False, crosshair=True)
     draw_rod(d, xb, top_y, gb, sight_y, name=False, crosshair=True)
     draw_level(d, xi, sight_y, gi, bubble_offset=0, show_labels=False)
-    text(d, (xi, 875), "Штатив RGK", 23, MUTED, True)
+    text(d, (xi, 1040), "Штатив RGK", 22, MUTED, True)
     draw_point(d, xa, ga, "A")
     draw_point(d, xb, gb, "B")
     draw_reading(d, 1, sight_y, ga, xa, alpha=255)
