@@ -1,0 +1,23 @@
+{
+  "name": "rgk-slope-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "9:16 instructional video: how to measure slope with an RGK optical level.",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render NivelirSlope out.mp4",
+    "render-audio": "remotion render NivelirSlope out-with-audio.mp4 --audio-codec aac",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0",
+    "@remotion/cli": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.4.0"
+  }
+}
