@@ -1,0 +1,19 @@
+{
+  "name": "rusgeokom-intro",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "render": "remotion render src/index.tsx Intro intro.mp4"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "5.3.1",
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}
